@@ -1,0 +1,23 @@
+# packages
+node_modules/
+
+# env files
+.env
+*.env
+
+# build files
+dist/
+build/
+client/styles/output.css
+client/styles/main.css
+
+# logs
+*.log
+npm-debug.log*
+
+# editor files
+.vscode/
+
+# system files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,121 @@
+@import "../components/header/header.scss";
+@import "../components/chat/chat.scss";
+@import "../components/footer/footer.scss";
+@import "./variables";
+
+/* ================= GLOBAL ================= */
+body {
+  background:
+    radial-gradient(circle at top, rgba(30, 64, 175, 0.15), transparent 40%),
+    linear-gradient(to bottom, $dark-bg-1, $dark-bg-1, $dark-bg-2);
+
+  color: $dark-text;
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
+
+  /* ================= HEADER ================= */
+  header {
+    h1 {
+      color: $dark-text;
+    }
+
+    div {
+      color: $primary-blue;
+    }
+  }
+
+  /* ================= CHAT ================= */
+
+  /* Center intro text */
+  #chat-intro {
+    color: $dark-text; // SAME as JARVIS
+  }
+
+  #chat-box {
+    color: $dark-text;
+  }
+
+  .bot-msg {
+    color: $dark-text;
+  }
+
+  .user-msg {
+    color: $dark-text;
+  }
+
+  /* ================= FOOTER ================= */
+  footer {
+    div {
+      background: $glass-dark;
+      border: 1px solid $border-dark;
+    }
+
+    input {
+      color: $dark-text;
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    button {
+      background: $glass-dark;
+    }
+  }
+}
+
+/* ================= LIGHT THEME ================= */
+body.light {
+  background: $light-bg;
+  color: $light-text;
+
+  /* ================= HEADER ================= */
+  header {
+    h1 {
+      color: $light-text;
+    }
+
+    div {
+      color: $primary-blue;
+    }
+  }
+
+  /* ================= CHAT ================= */
+
+  /* Center intro text */
+  #chat-intro {
+    color: $light-text; // SAME as JARVIS
+  }
+
+  #chat-box {
+    color: $light-text;
+  }
+
+  .bot-msg {
+    color: $light-text;
+  }
+
+  .user-msg {
+    color: $light-text;
+  }
+
+  /* ================= FOOTER ================= */
+  footer {
+    div {
+      background: $glass-light;
+      border: 1px solid $border-light;
+    }
+
+    input {
+      color: $light-text;
+
+      &::placeholder {
+        color: #6b7280;
+      }
+    }
+
+    button {
+      background: rgba(0, 0, 0, 0.1);
+    }
+  }
+}
