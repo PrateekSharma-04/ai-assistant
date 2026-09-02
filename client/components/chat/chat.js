@@ -38,7 +38,13 @@ window.initChat = function () {
     setStatus("thinking");
 
     try {
-      const res = await fetch("http://localhost:5000/api/chat", {
+      const API_URL =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"
+          ? "http://localhost:5000"
+          : "";
+
+      const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -46,9 +52,14 @@ window.initChat = function () {
         body: JSON.stringify({ message: userText }),
       });
 
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
       const data = await res.json();
       return data.reply;
-    } catch {
+    } catch (error) {
+      console.error("Chat API Error:", error);
       return "Cannot connect to server";
     }
   }
