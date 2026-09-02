@@ -7,7 +7,7 @@ exports.generateResponse = async (message) => {
     const response = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {
-        model: "meta-llama/llama-3-8b-instruct",
+        model: "openrouter/free",
         messages: [
           {
             role: "system",
