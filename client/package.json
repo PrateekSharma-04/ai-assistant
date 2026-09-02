@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "tailwind": "tailwindcss -i ./styles/tailwind.css -o ./styles/output.css --watch",
+    "tailwind:build": "tailwindcss -i ./styles/tailwind.css -o ./styles/output.css",
     "sass": "sass --watch styles/main.scss styles/main.css",
+    "sass:build": "sass styles/main.scss styles/main.css",
     "dev": "concurrently \"npm run sass\" \"npm run tailwind\""
   },
   "keywords": [],
