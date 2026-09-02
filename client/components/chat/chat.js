@@ -16,19 +16,14 @@ window.initChat = function () {
 
   function addMessage(text, sender) {
     const { chatBox, chatIntro } = getElements();
-    const container = document.getElementById("chat-container");
 
-    if (!chatBox || !chatIntro || !container) return;
+    if (!chatBox || !chatIntro) return;
 
     if (chatBox.classList.contains("hidden")) {
       chatIntro.classList.add("hidden");
 
       chatBox.classList.remove("hidden");
       chatBox.classList.add("flex");
-
-      const container = document.getElementById("chat-container");
-      container.classList.remove("items-center", "justify-center");
-      container.classList.add("items-center", "justify-start");
     }
 
     const msg = document.createElement("div");

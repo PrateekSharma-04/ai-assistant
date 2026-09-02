@@ -12,11 +12,9 @@ async function initApp() {
   await loadComponent("chat", "./components/chat/chat.html");
   await loadComponent("footer", "./components/footer/footer.html");
 
-  setTimeout(() => {
-    if (window.initHeader) initHeader();
-    if (window.initChat) initChat();
-    if (window.initFooter) initFooter();
-  }, 0);
+  if (window.initHeader) initHeader();
+  if (window.initChat) initChat();
+  if (window.initFooter) initFooter();
 }
 
 initApp();

@@ -7,12 +7,12 @@ exports.generateResponse = async (message) => {
     const response = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {
-        model: "openrouter/free",
+        model: "minimax/minimax-m2.7:free",
         messages: [
           {
             role: "system",
             content:
-              "You are JARVIS, a smart AI assistant. Be helpful, clear, and concise.",
+              "You are JARVIS, a smart personal AI assistant. Your name is JARVIS. Always identify yourself as JARVIS. Never identify yourself as another AI assistant or model. Be helpful, clear, concise, and professional.",
           },
           {
             role: "user",
@@ -26,7 +26,7 @@ exports.generateResponse = async (message) => {
           "Content-Type": "application/json",
         },
         timeout: 30000,
-      }
+      },
     );
 
     const reply = response.data.choices[0].message.content;
@@ -34,7 +34,6 @@ exports.generateResponse = async (message) => {
     console.log("OpenRouter responded");
 
     return reply;
-
   } catch (error) {
     console.error("OpenRouter Error:", error.message);
 
