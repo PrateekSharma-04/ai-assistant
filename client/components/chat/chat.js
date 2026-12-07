@@ -1,4 +1,9 @@
 window.initChat = function () {
+  // chat history for this session
+  const history = [];
+  const MAX_HISTORY = 10;
+  let waiting = false;
+
   function getElements() {
     return {
       chatBox: document.getElementById("chat-box"),
@@ -11,7 +16,9 @@ window.initChat = function () {
     const { statusText } = getElements();
     if (!statusText) return;
 
-    statusText.innerText = state === "thinking" ? "Thinking..." : "Online";
+    if (state === "thinking") statusText.innerText = "Thinking...";
+    else if (state === "waking") statusText.innerText = "Waking up the server, this can take up to a minute...";
+    else statusText.innerText = "Online";
   }
 
   function addMessage(text, sender) {
@@ -37,6 +44,11 @@ window.initChat = function () {
   async function generateResponse(userText) {
     setStatus("thinking");
 
+    // render free server takes time to start
+    const wakeTimer = setTimeout(() => setStatus("waking"), 8000);
+    const controller = new AbortController();
+    const stopTimer = setTimeout(() => controller.abort(), 90000);
+
     try {
       const API_URL =
         window.location.hostname === "localhost" ||
@@ -49,31 +61,42 @@ window.initChat = function () {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message: userText }),
+        body: JSON.stringify({ message: userText, history }),
+        signal: controller.signal,
       });
 
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      const data = await res.json().catch(() => null);
+
+      if (data && typeof data.reply === "string") {
+        return data;
       }
 
-      const data = await res.json();
-      return data.reply;
+      throw new Error(`HTTP ${res.status}`);
     } catch (error) {
       console.error("Chat API Error:", error);
-      return "Cannot connect to server";
+      return { ok: false, reply: "Cannot connect to the server. Please try again." };
+    } finally {
+      clearTimeout(wakeTimer);
+      clearTimeout(stopTimer);
     }
   }
 
   window.handleSend = function (inputText) {
-    console.log("handleSend working");
+    if (!inputText.trim() || waiting) return;
 
-    if (!inputText.trim()) return;
-
+    waiting = true;
     addMessage(inputText, "user");
 
-    generateResponse(inputText).then((response) => {
-      addMessage(response, "bot");
+    generateResponse(inputText).then((data) => {
+      addMessage(data.reply, "bot");
       setStatus("online");
+      waiting = false;
+
+      if (data.ok) {
+        history.push({ role: "user", content: inputText });
+        history.push({ role: "assistant", content: data.reply });
+        if (history.length > MAX_HISTORY) history.splice(0, history.length - MAX_HISTORY);
+      }
     });
   };
 };

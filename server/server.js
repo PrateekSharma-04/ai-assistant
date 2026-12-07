@@ -4,24 +4,34 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 
+const config = require("./config/config");
 const chatRoutes = require("./routes/chatRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-// Middleware
-app.use(
-  cors({
-    origin: "*",
-    methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type"],
-  })
-);
+// needed on Render to get the real user IP
+app.set("trust proxy", 1);
 
-app.use(express.json());
+// Middleware
+if (config.appUrl) {
+  app.use(
+    cors({
+      origin: config.appUrl,
+      methods: ["GET", "POST"],
+      allowedHeaders: ["Content-Type"],
+    })
+  );
+}
+
+app.use(express.json({ limit: "100kb" }));
 
 // Serve frontend
 app.use(express.static(path.join(__dirname, "../client")));
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
 // API Routes
 app.use("/api/chat", chatRoutes);
@@ -39,4 +49,5 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
+  if (!config.apiKey) console.warn("Warning: OPENROUTER_API_KEY is not set");
 });

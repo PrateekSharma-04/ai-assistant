@@ -1,15 +1,13 @@
 const { generateResponse } = require("../services/aiService");
 
 exports.handleChat = async (req, res) => {
-  const { message } = req.body;
+  const { message, history } = req.body || {};
 
-  if (!message) {
-    return res.status(400).json({
-      error: "Message is required",
-    });
+  if (!message || typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ ok: false, reply: "Please type a message first." });
   }
 
-  const reply = await generateResponse(message);
+  const result = await generateResponse(message.trim(), history);
 
-  res.json({ reply });
+  res.json(result);
 };
