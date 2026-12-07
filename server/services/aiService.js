@@ -35,14 +35,28 @@ exports.generateResponse = async (message, history = []) => {
     return { ok: false, reply: "Jarvis is not set up correctly right now. Please try again later." };
   }
 
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...cleanHistory(history),
+    { role: "user", content: message.slice(0, config.maxMessageLength) },
+  ];
+
+  let result = await callOpenRouter(config.models, messages);
+
+  // a model from OPENROUTER_MODELS may not exist anymore, try again with only openrouter/free
+  if (result.badModel && config.models.length > 1) {
+    console.error("Model list not valid, trying openrouter/free only");
+    result = await callOpenRouter(["openrouter/free"], messages);
+  }
+
+  return { ok: result.ok, reply: result.reply };
+};
+
+async function callOpenRouter(models, messages) {
   const body = {
-    model: config.models[0],
-    models: config.models,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      ...cleanHistory(history),
-      { role: "user", content: message.slice(0, config.maxMessageLength) },
-    ],
+    model: models[0],
+    models,
+    messages,
     max_tokens: config.maxReplyTokens,
   };
 
@@ -79,6 +93,9 @@ exports.generateResponse = async (message, history = []) => {
       return { ok: false, reply: "The AI took too long to answer. Please try again." };
     }
 
-    return { ok: false, reply: errorMessage(status) };
+    const badModel = (status === 400 || status === 404) &&
+      /model/i.test(error.response?.data?.error?.message || "");
+
+    return { ok: false, badModel, reply: errorMessage(status) };
   }
-};
+}
