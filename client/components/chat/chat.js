@@ -21,6 +21,76 @@ window.initChat = function () {
     else statusText.innerText = "Online";
   }
 
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function inlineFormat(text) {
+    return text
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  }
+
+  // shows the markdown that the model sends (bold, lists, code) as html
+  function formatReply(text) {
+    const blocks = escapeHtml(text).split(/```/);
+    let html = "";
+
+    blocks.forEach((block, i) => {
+      if (i % 2 === 1) {
+        const code = block.replace(/^[a-zA-Z]*\n/, "");
+        html += `<pre><code>${code.trim()}</code></pre>`;
+        return;
+      }
+
+      let list = null;
+      let paragraph = [];
+
+      const closeParagraph = () => {
+        if (paragraph.length) html += `<p>${paragraph.join("<br>")}</p>`;
+        paragraph = [];
+      };
+      const closeList = () => {
+        if (list) html += `</${list}>`;
+        list = null;
+      };
+
+      block.split("\n").forEach((line) => {
+        const bullet = line.match(/^\s*[-*]\s+(.*)/);
+        const number = line.match(/^\s*\d+[.)]\s+(.*)/);
+        const heading = line.match(/^\s*#{1,6}\s+(.*)/);
+
+        if (bullet || number) {
+          closeParagraph();
+          const type = bullet ? "ul" : "ol";
+          if (list !== type) {
+            closeList();
+            html += `<${type}>`;
+            list = type;
+          }
+          html += `<li>${inlineFormat((bullet || number)[1])}</li>`;
+        } else if (!line.trim()) {
+          closeParagraph();
+          closeList();
+        } else {
+          closeList();
+          paragraph.push(heading ? `<strong>${inlineFormat(heading[1])}</strong>` : inlineFormat(line));
+        }
+      });
+
+      closeParagraph();
+      closeList();
+    });
+
+    return html;
+  }
+
   function addMessage(text, sender) {
     const { chatBox, chatIntro } = getElements();
 
@@ -35,7 +105,8 @@ window.initChat = function () {
 
     const msg = document.createElement("div");
     msg.className = sender === "user" ? "user-msg" : "bot-msg";
-    msg.innerText = text;
+    if (sender === "user") msg.innerText = text;
+    else msg.innerHTML = formatReply(text);
 
     chatBox.appendChild(msg);
     chatBox.scrollTop = chatBox.scrollHeight;

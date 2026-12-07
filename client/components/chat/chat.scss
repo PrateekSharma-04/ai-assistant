@@ -55,4 +55,46 @@
   border-radius: 12px;
   max-width: 90%;
   line-height: 1.5;
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  code {
+    background: rgba(127, 127, 127, 0.2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  pre {
+    background: rgba(127, 127, 127, 0.15);
+    padding: 10px 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 6px 0 8px;
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
 }
