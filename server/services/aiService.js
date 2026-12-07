@@ -58,6 +58,8 @@ async function callOpenRouter(models, messages) {
     models,
     messages,
     max_tokens: config.maxReplyTokens,
+    // some free models "think" before answering, keep that short so the answer is not cut
+    reasoning: { effort: "low", exclude: true },
   };
 
   try {
@@ -73,11 +75,16 @@ async function callOpenRouter(models, messages) {
       timeout: config.requestTimeoutMs,
     });
 
-    const reply = response.data?.choices?.[0]?.message?.content?.trim();
-    console.log(`OpenRouter replied using ${response.data?.model} in ${Date.now() - started} ms`);
+    const choice = response.data?.choices?.[0];
+    const reply = choice?.message?.content?.trim();
+    console.log(`OpenRouter replied using ${response.data?.model} in ${Date.now() - started} ms (${choice?.finish_reason})`);
 
     if (!reply) {
       return { ok: false, reply: "Jarvis got an empty answer. Please ask again." };
+    }
+
+    if (choice?.finish_reason === "length") {
+      return { ok: true, reply: reply + "\n\n(Answer was cut short, ask me to continue.)" };
     }
 
     return { ok: true, reply };

@@ -12,7 +12,7 @@ module.exports = {
 
   maxHistory: 10,
   maxMessageLength: 4000,
-  maxReplyTokens: 800,
+  maxReplyTokens: 2000,
   requestTimeoutMs: 60000,
 
   // free plan gives around 50 requests per day

@@ -17,7 +17,7 @@ window.initChat = function () {
     if (!statusText) return;
 
     if (state === "thinking") statusText.innerText = "Thinking...";
-    else if (state === "waking") statusText.innerText = "Waking up the server, this can take up to a minute...";
+    else if (state === "waking") statusText.innerText = "Still thinking, free AI models can be slow...";
     else statusText.innerText = "Online";
   }
 
@@ -115,7 +115,7 @@ window.initChat = function () {
   async function generateResponse(userText) {
     setStatus("thinking");
 
-    // render free server takes time to start
+    // free AI models can be slow sometimes
     const wakeTimer = setTimeout(() => setStatus("waking"), 8000);
     const controller = new AbortController();
     const stopTimer = setTimeout(() => controller.abort(), 90000);
